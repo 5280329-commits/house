@@ -1,8 +1,9 @@
 import pandas as pd
 import joblib
-import os
 
-MODEL_PATH = os.path.join(os.path.dirname(__file__), '..', 'model.joblib')
+from src.config import MODEL_PATH
+from src.preprocessing import preprocess_features
+
 
 def load_model():
     return joblib.load(MODEL_PATH)
@@ -10,9 +11,7 @@ def load_model():
 def predict(input_csv):
     model = load_model()
     df = pd.read_csv(input_csv)
-    # Apply same preprocessing as training
-    df = df.fillna(df.median())
-    df = pd.get_dummies(df, drop_first=True)
+    df = preprocess_features(df)
     preds = model.predict(df)
     return preds
 
