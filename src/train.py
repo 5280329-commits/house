@@ -1,25 +1,20 @@
-import pandas as pd
 import numpy as np
+import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_squared_error
 import joblib
-import os
 
-DATA_DIR = os.path.join(os.path.dirname(__file__), '..', 'data')
-TRAIN_PATH = os.path.join(DATA_DIR, 'train.csv')
-MODEL_PATH = os.path.join(os.path.dirname(__file__), '..', 'model.joblib')
+from src.config import TRAIN_PATH, MODEL_PATH
+from src.preprocessing import preprocess_features
+
 
 def load_data(path):
     df = pd.read_csv(path)
-    # Simple preprocessing: drop rows with missing target, fill missing values
     df = df.dropna(subset=['SalePrice'])
     X = df.drop(['SalePrice', 'Id'], axis=1, errors='ignore')
     y = df['SalePrice']
-    # Fill missing numeric values with median
-    X = X.fillna(X.median())
-    # For categorical columns, use one-hot encoding
-    X = pd.get_dummies(X, drop_first=True)
+    X = preprocess_features(X)
     return X, y
 
 def main():
@@ -31,7 +26,6 @@ def main():
     mse = mean_squared_error(y_val, preds)
     rmse = np.sqrt(mse)
     print(f"Validation RMSE: {rmse:.2f}")
-    # Save the model
     joblib.dump(model, MODEL_PATH)
     print(f"Model saved to {MODEL_PATH}")
 
