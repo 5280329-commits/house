@@ -1,10 +1,12 @@
-import pandas as pd
+import hashlib
+import os
+
+import joblib
 import numpy as np
-from sklearn.model_selection import train_test_split
+import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_squared_error
-import joblib
-import os
+from sklearn.model_selection import train_test_split
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), '..', 'data')
 TRAIN_PATH = os.path.join(DATA_DIR, 'train.csv')
@@ -33,7 +35,13 @@ def main():
     print(f"Validation RMSE: {rmse:.2f}")
     # Save the model
     joblib.dump(model, MODEL_PATH)
+    sha256 = hashlib.sha256()
+    with open(MODEL_PATH, "rb") as f:
+        for chunk in iter(lambda: f.read(8192), b""):
+            sha256.update(chunk)
     print(f"Model saved to {MODEL_PATH}")
+    print(f"Model SHA-256: {sha256.hexdigest()}")
+    print("Update EXPECTED_MODEL_HASH in src/predict.py with this hash.")
 
 if __name__ == "__main__":
     main()
