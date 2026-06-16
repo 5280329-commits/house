@@ -26,8 +26,13 @@ def download_kaggle_dataset():
         import zipfile
         zip_path = os.path.join('data', 'house-prices-advanced-regression-techniques.zip')
         if os.path.exists(zip_path):
+            dest = os.path.realpath('data')
             with zipfile.ZipFile(zip_path, 'r') as zip_ref:
-                zip_ref.extractall('data')
+                for member in zip_ref.namelist():
+                    member_path = os.path.realpath(os.path.join(dest, member))
+                    if not member_path.startswith(dest + os.sep) and member_path != dest:
+                        raise ValueError(f"Zip entry {member!r} would extract outside target directory")
+                zip_ref.extractall(dest)
             os.remove(zip_path)
             print("Dataset downloaded and extracted to data/")
         else:
